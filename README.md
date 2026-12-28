@@ -1,30 +1,40 @@
-# Flask CI demo
+# flask-ci-demo
 
-Невеликий Flask-застосунок із CI-конвеєром на GitHub Actions.
+Навчальний проєкт із дисципліни «Мережне програмування» (ЛБ №6).
+Демонструє налаштування конвеєра **CI/CD** для Python-застосунку на Flask
+засобами **GitHub Actions**.
 
-## Що робить застосунок
+## Можливості конвеєра
+- Автоматичний запуск модульних тестів (`pytest`) із контролем покриття коду (поріг — 90%).
+- Збирання та публікація контейнерного образу в **GitHub Container Registry (GHCR)**.
+- Версіонування релізів за тегами (наприклад, `v1.0.0`).
+- Захист основної гілки `main`: злиття лише через Pull Request з обов'язковими перевірками.
 
-- `GET /` — вітальне повідомлення;
-- `GET /health` — перевірка стану (`{"status": "ok"}`);
-- `GET /api/divide?a=<число>&b=<число>` — ділення; повертає 400 при діленні на нуль або некоректних параметрах.
+## Структура
+- `app/` — застосунок на Flask (маршрути `/`, `/health`, `/api/divide`, `/api/stats`).
+- `tests/` — модульні тести (`pytest`).
+- `.github/workflows/ci.yml` — конвеєр CI/CD.
+- `Dockerfile`, `.dockerignore` — збирання контейнерного образу.
+- `pyproject.toml` — конфігурація тестів і покриття.
 
-## CI-конвеєр (`.github/workflows/ci.yml`)
-
-На кожен push у `main`, тег `v*`, pull request у `main` та запуск вручну:
-
-1. **Job `test`** — встановлює Python, ставить залежності, запускає `pytest` із вимірюванням покриття. Якщо покриття нижче **90%**, крок падає з анотацією про фактичний відсоток. Звіти (`coverage.xml`, `junit.xml`) зберігаються як артефакти, таблиця покриття — у Job Summary.
-2. **Job `docker`** (лише після успішного `test`) — збирає Docker-образ через Buildx і публікує його в `ghcr.io/<owner>/<repo>`. У pull request образ лише збирається, без публікації.
-
-## Запуск тестів локально
-
+## Запуск локально
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest --cov --cov-report=term-missing
-coverage report --fail-under=90
+pytest                 # тести з контролем покриття
+flask --app app run    # запуск застосунку
 ```
 
-## Запуск застосунку
+## Контейнер
+```bash
+docker build -t flask-ci-demo .
+docker run -p 8000:8000 flask-ci-demo
+```
+
+## Посилання
+- Конвеєр (GitHub Actions): https://github.com/BebeshkoDmytro/flask-ci-demo/actions
+- Контейнерний образ (GHCR): вкладка **Packages** репозиторію, теги `latest` та `1.0.0`.
 
 ```bash
 pip install -r requirements.txt
